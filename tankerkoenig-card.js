@@ -4,6 +4,7 @@ class TankerkoenigCard extends HTMLElement {
   // Whenever the state changes, a new `hass` object is set. Use this to
   // update your content.
   set hass(hass) {
+      this._hass = hass;
 
       // set up shadowDom first
       if (!this.shadowDomInit) {
@@ -21,7 +22,9 @@ class TankerkoenigCard extends HTMLElement {
 
       const statusData  = hass.states['binary_sensor.' + station + '_status'];
       if(!statusData) {
-        setStationName(`<div class="station">No Data for ${ station }</div>`, station);
+        this.shadowRoot.getElementById(station).classList.add('hidden');
+        delete this.oldData[stationIndex];
+        return;
       }
 
       const oldData     = this.oldData[stationIndex];
@@ -159,6 +162,9 @@ class TankerkoenigCard extends HTMLElement {
       this.$container = this.shadowRoot.querySelector('#container');
 
       this.shadowDomInit = true;
+      if (this._hass) {
+        this.renderStations(this._hass);
+      }
   }
 
   getStyles() {
